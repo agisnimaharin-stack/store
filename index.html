@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinggaStore | Cyberpunk Digital Goods</title>
+    <!-- Memuat Tailwind CSS untuk styling responsif dan cepat -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Memuat Heroicons untuk ikon -->
+    <style>
+        /* Mengatur font futuristik */
+        body {
+            font-family: 'Chivo Mono', monospace;
+            background-color: #0d0d0d; /* Background sangat gelap */
+            color: #ccc;
+        }
+        /* Definisi warna neon */
+        .neon-red { color: #ff3366; text-shadow: 0 0 5px #ff3366, 0 0 10px #ff3366; }
+        .neon-green { color: #33ff99; text-shadow: 0 0 5px #33ff99, 0 0 10px #33ff99; }
+        .bg-neon-red { background-color: #ff3366; }
+        .bg-neon-green { background-color: #33ff99; }
+
+        /* Animasi ikon 💸 jatuh */
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .falling-cash {
+            position: fixed;
+            top: 0;
+            z-index: 50;
+            font-size: 2rem;
+            animation: fall 5s linear infinite;
+        }
+
+        /* Styling tambahan untuk elemen interaktif */
+        .cyber-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 5px #33ff99, 0 0 10px #33ff99;
+        }
+        .cyber-button:hover {
+            box-shadow: 0 0 15px #ff3366, 0 0 25px #ff3366;
+            background-color: #ff3366;
+            color: #0d0d0d;
+        }
+
+        /* Styling untuk notifikasi */
+        #notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(255, 51, 102, 0.9);
+            color: #0d0d0d;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 0 15px #ff3366;
+            z-index: 1000;
+            display: none;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Responsive Layout untuk mobile */
+        .product-card {
+            border: 2px solid #33ff99;
+            box-shadow: 0 0 10px rgba(51, 255, 153, 0.5);
+        }
+        
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gray-900 border-b border-neon-red sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo & Menu Toggle -->
+                <div class="flex items-center">
+                    <button id="menu-toggle" class="text-neon-green focus:outline-none p-2 rounded-md hover:bg-gray-800 transition duration-150">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <a href="#" class="text-xl font-bold ml-3 neon-red">Lingga<span class="neon-green">Store</span></a>
+                </div>
+                
+                <!-- Keranjang Button -->
+                <button id="cart-button" class="relative cyber-button px-4 py-2 text-sm font-medium rounded-full bg-neon-green text-black hover:bg-neon-red focus:outline-none" onclick="redirectToWhatsApp()">
+                    Keranjang (0)
+                    <div id="cart-badge" class="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-neon-red ring-2 ring-gray-900 hidden"></div>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Side Menu (Hidden by default) -->
+    <nav id="side-menu" class="fixed top-0 left-0 w-64 h-full bg-gray-900 border-r border-neon-green z-50 transform -translate-x-full transition-transform duration-300 shadow-xl">
+        <div class="p-4 pt-8">
+            <h2 class="text-2xl font-bold neon-red mb-6">Menu Digital</h2>
+            <ul class="space-y-4">
+                <li>
+                    <a href="#" id="menu-home" class="block p-2 rounded-md neon-green hover:bg-gray-800 transition duration-150 active-menu" onclick="showView('home')">
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="menu-profile" class="block p-2 rounded-md neon-green hover:bg-gray-800 transition duration-150" onclick="showView('profile')">
+                        Profile Admin
+                    </a>
+                </li>
+                <li>
+                    <!-- Chat Admin WA Link -->
+                    <a href="https://wa.me/6281574769589" target="_blank" class="block p-2 rounded-md text-neon-red hover:bg-gray-800 transition duration-150 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 4v-4z"></path></svg>
+                        Chat Admin
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <button id="close-menu" class="absolute top-4 right-4 text-neon-red hover:text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto p-4 md:p-8">
+        
+        <!-- HOME VIEW (Default) -->
+        <div id="view-home">
+            <!-- Banner Produk -->
+            <section class="mb-10 p-6 rounded-lg bg-gray-800 border-4 border-neon-green shadow-xl shadow-green-500/30">
+                <h1 class="text-3xl md:text-5xl font-extrabold text-center neon-red mb-4">CYBER SALE INITIATED</h1>
+                <p class="text-center text-neon-green text-sm md:text-lg">Dapatkan akun digital premium dengan harga matrix!</p>
+                <div class="mt-4 h-48 md:h-64 bg-gray-900 rounded-lg flex items-center justify-center border-2 border-neon-red">
+                    <span class="text-xl neon-red">
+                        
+                    </span>
+                </div>
+            </section>
+
+            <!-- Product Listing -->
+            <section class="grid grid-cols-1 gap-8">
+                <div class="product-card p-6 rounded-lg bg-gray-800 hover:bg-gray-700 transition duration-300">
+                    <h2 class="text-2xl font-bold neon-green mb-3">Gmail Fresh (Anti-Spam Filtered)</h2>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <img src="https://iili.io/KePs8e2.png" alt="Photo Produk Gmail Fresh" class="rounded-lg border-2 border-neon-red">
+                        <div>
+                            <p class="text-lg text-white">Akun Gmail baru, siap pakai, cocok untuk pendaftaran layanan digital.</p>
+                            <p class="text-sm text-gray-400 mt-1">Stok: <span class="neon-green">HIGH</span> | Status: <span class="neon-green">ONLINE</span></p>
+                        </div>
+                    </div>
+                    
+                    <p class="text-3xl font-extrabold neon-red mb-4">
+                        Rp 1.000
+                    </p>
+                    
+                    <button id="buy-button" class="cyber-button w-full px-6 py-3 text-lg font-bold rounded-md uppercase">
+                        Beli Sekarang
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Product Listing -->
+            <section class="grid grid-cols-1 gap-8">
+                <div class="product-card p-6 rounded-lg bg-gray-800 hover:bg-gray-700 transition duration-300">
+                    <h2 class="text-2xl font-bold neon-green mb-3">Gmail Fresh (Anti-Spam Filtered)</h2>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <img src="https://iili.io/KePs8e2.png" alt="Photo Produk Gmail Fresh" class="rounded-lg border-2 border-neon-red">
+                        <div>
+                            <p class="text-lg text-white">Akun Gmail baru, siap pakai, cocok untuk pendaftaran layanan digital.</p>
+                            <p class="text-sm text-gray-400 mt-1">Stok: <span class="neon-green">HIGH</span> | Status: <span class="neon-green">ONLINE</span></p>
+                        </div>
+                    </div>
+                    
+                    <p class="text-3xl font-extrabold neon-red mb-4">
+                        Rp 1.000
+                    </p>
+                    
+                    <button id="buy-button" class="cyber-button w-full px-6 py-3 text-lg font-bold rounded-md uppercase">
+                        Beli Sekarang
+                    </button>
+                </div>
+            </section>
+
+            <!-- Fake Social Proof - Pengunjung dan Pembelian Terbaru -->
+            <section class="mt-12 p-6 bg-gray-900 rounded-lg border-2 border-neon-red shadow-lg shadow-red-500/30">
+                <h2 class="text-2xl font-bold neon-red mb-4 text-center">Aktivitas Jaringan (Social Proof)</h2>
+                
+                <!-- Fake Pengunjung -->
+                <div class="text-center mb-6">
+                    <p class="text-lg neon-green">Pengunjung Aktif Saat Ini:</p>
+                    <p id="visitor-count" class="text-5xl font-extrabold neon-red mt-1">Loading...</p>
+                </div>
+
+                <!-- Fake Pembelian Akun Terbaru -->
+                <div class="mt-4">
+                    <p class="text-lg neon-green border-b border-neon-green pb-2 mb-3">Pembelian Terbaru:</p>
+                    <ul id="purchase-list" class="space-y-2 text-sm">
+                        <!-- Data will be inserted here by JavaScript -->
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- PROFILE ADMIN VIEW (Hidden by default) -->
+        <div id="view-profile" class="hidden">
+            <section class="p-8 rounded-lg bg-gray-800 border-4 border-neon-green shadow-xl shadow-green-500/30 text-center">
+                <h1 class="text-3xl font-extrabold neon-red mb-6">PROFILE ADMINISTRATOR</h1>
+                
+                <img src="https://iili.io/KeP4sA7.png" alt="Foto Admin" class="rounded-full w-32 h-32 mx-auto mb-4 border-4 border-neon-red">
+                
+                <h2 class="text-2xl font-bold neon-green mb-1">Lingga Wiratama</h2>
+                <p class="text-gray-400 mb-6">Pakar Akun Digital & Penguasa Matrix</p>
+
+                <div class="space-y-4 max-w-sm mx-auto">
+                    <h3 class="text-xl neon-red border-b border-neon-red pb-2">Kontak Jaringan</h3>
+                    
+                    <!-- WhatsApp -->
+                    <a href="https://wa.me/6281589" target="_blank" class="block p-3 rounded-md bg-gray-900 hover:bg-gray-700 flex items-center justify-between transition duration-150 border border-neon-green">
+                        <span class="neon-green">WhatsApp</span>
+                        <span class="text-gray-300">62 815...</span>
+                    </a>
+
+                    <!-- Facebook (Placeholder) -->
+                    <a href="https://facebook.com/linggastore-placeholder" target="_blank" class="block p-3 rounded-md bg-gray-900 hover:bg-gray-700 flex items-center justify-between transition duration-150 border border-neon-red">
+                        <span class="neon-red">Facebook</span>
+                        <span class="text-gray-300">/LinggaStore.ID</span>
+                    </a>
+
+                    <!-- Instagram (Placeholder) -->
+                    <a href="https://instagram.com/linggastore-placeholder" target="_blank" class="block p-3 rounded-md bg-gray-900 hover:bg-gray-700 flex items-center justify-between transition duration-150 border border-neon-green">
+                        <span class="neon-green">Instagram</span>
+                        <span class="text-gray-300">@Lingga.Official</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+    </main>
+    
+    <!-- Notification Cart -->
+    <div id="notification" role="alert">
+        Produk berhasil ditambahkan **ke Keranjang**!
+    </div>
+
+    <!-- Container for falling cash animation -->
+    <div id="cash-container"></div>
+
+
+    <script>
+        let cartItemCount = 0;
+        let currentView = 'home'; // State untuk tampilan saat ini
+
+        // --- KONFIGURASI APLIKASI ---
+        const ADMIN_WA_NUMBER = "628157479";
+        const PRODUCT_NAME = "Gmail Fresh";
+        const PRODUCT_PRICE = "Rp 1.000";
+        
+        // Data Fake Pembelian dengan nama orang asli Indonesia
+        const FAKE_PURCHASES = [
+            { name: "Siti Nuraini", time: "1 menit lalu" },
+            { name: "Ahmad Sutejo", time: "3 menit lalu" },
+            { name: "Dewi Lestari", time: "5 menit lalu" },
+            { name: "Budi Santoso", time: "8 menit lalu" },
+            { name: "Joko Permana", time: "10 menit lalu" },
+            { name: "Rina Wahyuni", time: "12 menit lalu" },
+        ];
+
+        // --- ELEMENTS ---
+        const menuToggle = document.getElementById('menu-toggle');
+        const closeMenu = document.getElementById('close-menu');
+        const sideMenu = document.getElementById('side-menu');
+        const buyButton = document.getElementById('buy-button');
+        const notification = document.getElementById('notification');
+        const cartButton = document.getElementById('cart-button');
+        const cartBadge = document.getElementById('cart-badge');
+        const visitorCountEl = document.getElementById('visitor-count');
+        const purchaseListEl = document.getElementById('purchase-list');
+        const cashContainer = document.getElementById('cash-container');
+        const viewHome = document.getElementById('view-home');
+        const viewProfile = document.getElementById('view-profile');
+        const menuHome = document.getElementById('menu-home');
+        const menuProfile = document.getElementById('menu-profile');
+
+        // --- FUNGSI PENGATUR TAMPILAN (VIEW SWITCHER) ---
+        function showView(viewName) {
+            currentView = viewName;
+            
+            viewHome.classList.add('hidden');
+            viewProfile.classList.add('hidden');
+            
+            menuHome.classList.remove('bg-gray-700');
+            menuProfile.classList.remove('bg-gray-700');
+
+            if (viewName === 'home') {
+                viewHome.classList.remove('hidden');
+                menuHome.classList.add('bg-gray-700');
+            } else if (viewName === 'profile') {
+                viewProfile.classList.remove('hidden');
+                menuProfile.classList.add('bg-gray-700');
+            }
+            
+            // Tutup menu setelah klik
+            sideMenu.classList.add('-translate-x-full');
+        }
+
+        // --- FUNGSI MENU MOBILE ---
+        menuToggle.addEventListener('click', () => {
+            sideMenu.classList.remove('-translate-x-full');
+        });
+
+        closeMenu.addEventListener('click', () => {
+            sideMenu.classList.add('-translate-x-full');
+        });
+
+        // --- FUNGSI BELI / TAMBAH KE KERANJANG ---
+        if (buyButton) {
+            buyButton.addEventListener('click', () => {
+                cartItemCount++;
+                cartButton.textContent = `Keranjang (${cartItemCount})`;
+                cartBadge.classList.remove('hidden');
+
+                // Tampilkan Notifikasi
+                notification.style.display = 'block';
+                notification.style.opacity = 1;
+                
+                // Sembunyikan Notifikasi setelah 3 detik
+                setTimeout(() => {
+                    notification.style.opacity = 0;
+                    setTimeout(() => {
+                        notification.style.display = 'none';
+                    }, 300); 
+                }, 3000);
+            });
+        }
+
+        // --- FUNGSI REDIRECT KE WHATSAPP (KRANJANG) ---
+        function redirectToWhatsApp() {
+            if (cartItemCount === 0) {
+                // Gunakan custom message box daripada alert
+                showMessageBox("Keranjang Kosong", "Tambahkan produk ke keranjang Anda terlebih dahulu.");
+                return;
+            }
+            
+            const waMessage = encodeURIComponent(
+                `Halo Admin LinggaStore, saya ingin memesan produk berikut:\n\n` +
+                `1. ${PRODUCT_NAME} (${PRODUCT_PRICE}) - Jumlah: ${cartItemCount}\n\n` +
+                `Total: Rp ${cartItemCount * 1000}\n\n` +
+                `Mohon konfirmasi pesanan saya. Terima kasih!`
+            );
+            
+            const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${waMessage}`;
+            window.open(waUrl, '_blank');
+            
+            // Reset keranjang setelah redirect
+            cartItemCount = 0;
+            cartButton.textContent = `Keranjang (0)`;
+            cartBadge.classList.add('hidden');
+        }
+
+        // --- FUNGSI FAKE DATA (SOCIAL PROOF) ---
+        function generateFakeVisitors() {
+            // Menghasilkan angka antara 150 hingga 300
+            const count = Math.floor(Math.random() * (300 - 150 + 1)) + 150;
+            if (visitorCountEl) {
+                visitorCountEl.textContent = count.toLocaleString('id-ID');
+            }
+
+            // Update setiap 10 detik
+            setTimeout(generateFakeVisitors, 10000); 
+        }
+
+        function renderFakePurchases() {
+            if (purchaseListEl) {
+                purchaseListEl.innerHTML = FAKE_PURCHASES.map(item => `
+                    <li class="flex justify-between border-b border-gray-700 pb-1">
+                        <span class="neon-green">${item.name}</span>
+                        <span class="text-gray-400">membeli ${PRODUCT_NAME} ${item.time}</span>
+                    </li>
+                `).join('');
+            }
+        }
+
+        // --- FUNGSI ANIMASI IKON 💸 JATUH ---
+        function spawnFallingCash() {
+            const icon = document.createElement('div');
+            icon.textContent = '💸'; // Ikon uang jatuh
+            icon.className = 'falling-cash';
+            
+            // Atur posisi X secara acak
+            const randomX = Math.random() * (window.innerWidth - 50);
+            icon.style.left = `${randomX}px`;
+
+            // Atur durasi animasi secara acak
+            const randomDuration = Math.random() * (7 - 4) + 4; // 4-7 detik
+            icon.style.animationDuration = `${randomDuration}s`;
+
+            // Atur delay animasi
+            const randomDelay = Math.random() * 5; // 0-5 detik delay
+            icon.style.animationDelay = `-${randomDelay}s`; // Negatif delay agar mulai langsung terlihat
+
+            cashContainer.appendChild(icon);
+
+            // Hapus setelah selesai animasi
+            setTimeout(() => {
+                icon.remove();
+            }, randomDuration * 1000); 
+        }
+
+        function startCashAnimation() {
+            // Spawn ikon baru setiap 0.5 detik
+            setInterval(spawnFallingCash, 500);
+        }
+
+        // --- CUSTOM MESSAGE BOX (Pengganti alert) ---
+        function showMessageBox(title, message) {
+            const existingBox = document.getElementById('custom-message-box');
+            if (existingBox) existingBox.remove();
+
+            const box = document.createElement('div');
+            box.id = 'custom-message-box';
+            box.className = 'fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[1001]';
+            box.innerHTML = `
+                <div class="bg-gray-800 p-6 rounded-lg border-2 border-neon-red shadow-2xl w-80">
+                    <h3 class="text-xl font-bold neon-red mb-3">${title}</h3>
+                    <p class="text-white mb-6">${message}</p>
+                    <button class="w-full cyber-button bg-neon-green text-black px-4 py-2 rounded-md" onclick="document.getElementById('custom-message-box').remove()">
+                        Oke
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(box);
+        }
+
+
+        // --- INIT: Jalankan semua fungsi saat halaman dimuat ---
+        window.onload = function() {
+            // Tampilkan tampilan home secara default dan aktifkan menu home
+            showView('home');
+            
+            // Mulai animasi uang jatuh
+            startCashAnimation();
+
+            // Mulai fake data
+            generateFakeVisitors();
+            renderFakePurchases();
+        }
+
+    </script>
+</body>
+</html>
+
